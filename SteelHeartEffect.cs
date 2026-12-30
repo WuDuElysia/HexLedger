@@ -9,7 +9,7 @@ namespace HexLedger;
 
 // 钢化你心（海克斯）：发放饰品「心之钢」并保存层数；层数属性、钢的刷新/收集由它授予的 GA 负责。
 // 装备后最大生命 +200、基础生命回复 +50%。Boss 战中距 Boss 100 格内每 10 秒刷新一层钢，
-// 近战命中 Boss 收集：+2 最大生命并重置冷却；超过 500 层时当前层数 ×3，此后每次 +6。
+// 任意伤害命中 Boss 收集：+2 最大生命并重置冷却；超过 500 层时当前层数 ×3，此后每次 +6。
 internal sealed class SteelHeartEffect : HexEffect
 {
     internal const int AccessoryLife=200;
@@ -17,7 +17,7 @@ internal sealed class SteelHeartEffect : HexEffect
     private static readonly float RangeSq=Range*Range;
     internal static readonly Definition Definition = new(
         new Offer<Context>("steel_heart","stage_1",_=>true),
-        "钢化你心","仅限近战。选择后获得饰品「心之钢」：最大生命 +200，基础生命回复 +50%。Boss 战中距 Boss 100 格内每 10 秒刷新一层钢；用近战伤害命中 Boss 收集：最大生命 +2 并重置 10 秒冷却。层数超过 500 时当前层数翻三倍，此后每次收集 +6。",
+        "钢化你心","选择后获得饰品「心之钢」：最大生命 +200，基础生命回复 +50%。Boss 战中距 Boss 100 格内每 10 秒刷新一层钢；用任意伤害命中 Boss 即可收集：最大生命 +2 并重置 10 秒冷却。层数超过 500 时当前层数翻三倍，此后每次收集 +6。",
         ()=>new SteelHeartEffect(),"HexLedger/Assets/Textures/SteelHeart");
 
     private readonly SteelHeart steel=new();
@@ -32,14 +32,14 @@ internal sealed class SteelHeartEffect : HexEffect
     internal override string Detail(Player p) => Equipped(p)
         ? $"额外最大生命 +{steel.Stacks}    下次收集 +{steel.Gain}    钢：{(steel.Ready ? "已就绪" : $"{steel.Cooldown/60f:0.0} 秒后刷新")}"
         : "未装备「心之钢」：最大生命与钢层数暂不生效";
-    internal override string Rule(PlayerTags tags) => "仅近战伤害可收集钢；层数永久保留，死亡不清空。";
+    internal override string Rule(PlayerTags tags) => "任意伤害命中 Boss 均可收集钢；层数永久保留，死亡不清空。";
     internal override IReadOnlyList<Section> Sections => new[] {
         new Section("心之钢", new[] {
             new Entry("钢层数", steel.Stacks.ToString(), "层数即收集到的全部最大生命"),
             new Entry("额外最大生命", $"+{steel.Stacks}", "装备心之钢时生效"),
             new Entry("每次收集", $"+{steel.Gain}", steel.Ascended ? "三重后每次 +6" : "层数超过 500 后三重"),
             new Entry("钢的状态", steel.Ready ? "已就绪" : $"冷却 {steel.Cooldown/60f:0.0} 秒", "Boss 战中距 Boss 100 格内刷新")
-        }, "尚未收集钢。在 Boss 战中用近战命中 Boss 即可收集。"),
+        }, "尚未收集钢。在 Boss 战中命中 Boss 即可收集。"),
         new Section("三重", new[] {
             new Entry("状态", steel.Ascended ? "已三重" : "未触发", "层数超过 500 时触发一次"),
             new Entry("距离三重", steel.Ascended ? "已超越" : $"{steel.RemainingToTriple} 层", "超过 500 层的瞬间当前层数 ×3"),
@@ -75,7 +75,7 @@ internal sealed class SteelHeartEffect : HexEffect
     }
 }
 
-// GA：钢化你心。激活期间按装备状态提供最大生命、每秒刷新钢、近战命中 Boss 收集。
+// GA：钢化你心。激活期间按装备状态提供最大生命、每秒刷新钢、命中 Boss 收集。
 internal sealed class SteelHeartAbility : GameplayAbility
 {
     internal override string Key => "steel_heart";
@@ -91,9 +91,9 @@ internal sealed class SteelHeartAbility : GameplayAbility
         owner.Steel.Tick(SteelHeartEffect.NearBoss(p));
     }
     internal override void OnHitNPC(Player p, NPC target, bool melee) {
-        if (!owner.Equipped(p) || !melee || target==null || !target.boss) return;
+        if (!owner.Equipped(p) || target==null || !target.boss) return;
         if (Vector2.DistanceSquared(p.Center,target.Center)>SteelHeartEffect.Range*SteelHeartEffect.Range) return;
-        if (!owner.Steel.Collect(true,out bool tripled)) return;
+        if (!owner.Steel.Collect(out bool tripled)) return;
         string text=tripled
             ? $"心之钢 · 钢层突破 500，当前层数 ×3 → {owner.Stacks}！"
             : $"心之钢 · 收集钢 +{owner.Gain} 最大生命（当前 {owner.Stacks} 层）";
