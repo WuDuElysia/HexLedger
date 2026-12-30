@@ -1,0 +1,8 @@
+displayName = 海克斯 · 成长图鉴
+author = Kaven
+version = 1.8.0
+sortAfter = CalamityOverhaul, CalamityMod
+buildIgnore = bin/*, obj/*, *.csproj
+includeSource = true
+hideCode = false
+

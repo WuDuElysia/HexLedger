@@ -1,0 +1,37 @@
+Mods: {
+	HexLedger: {
+		Keybinds.HexPage.DisplayName: 海克斯面板
+
+		Items: {
+			HeartsteelItem: {
+				DisplayName: 心之钢
+			}
+			SilverForge: {
+				DisplayName: 锻造器 · 白银
+			}
+			GoldForge: {
+				DisplayName: 锻造器 · 黄金
+			}
+			PrismaticForge: {
+				DisplayName: 锻造器 · 棱彩
+			}
+		}
+
+		Projectiles: {
+			BlackFlashProj: {
+				DisplayName: 黑闪特效
+			}
+		}
+
+		Configs: {
+			Rules: {
+				DisplayName: 海克斯规则
+
+				LoseOnDeath: {
+					Label: 坦克引擎 · 死亡掉层
+					Tooltip: 死亡时随机失去一半已持有的 Boss 来源，奇数向下取整。关闭后保留全部层数。
+				}
+			}
+		}
+	}
+}

@@ -1,0 +1,37 @@
+Mods: {
+	HexLedger: {
+		Keybinds.HexPage.DisplayName: Hex panel
+
+		Items: {
+			HeartsteelItem: {
+				DisplayName: Heartsteel
+			}
+			SilverForge: {
+				DisplayName: Silver Forge
+			}
+			GoldForge: {
+				DisplayName: Gold Forge
+			}
+			PrismaticForge: {
+				DisplayName: Prismatic Forge
+			}
+		}
+
+		Projectiles: {
+			BlackFlashProj: {
+				DisplayName: Black Flash
+			}
+		}
+
+		Configs: {
+			Rules: {
+				DisplayName: Hex rules
+
+				LoseOnDeath: {
+					Label: Tank Engine - lose stacks on death
+					Tooltip: Remove half the held boss sources at random, rounded down.
+				}
+			}
+		}
+	}
+}

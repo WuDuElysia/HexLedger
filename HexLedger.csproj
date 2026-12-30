@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net8.0</TargetFramework><BuildMod>false</BuildMod><LangVersion>12.0</LangVersion></PropertyGroup>
+  <Import Project="..\tModLoader.targets"/>
+</Project>
