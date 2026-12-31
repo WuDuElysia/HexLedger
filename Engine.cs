@@ -146,7 +146,7 @@ public sealed class Engine : ModPlayer
         lifetime.Own(()=>{ abilities.Remove(ability); ability.Stop(Player); });
         ability.Start(Player);
     }
-    internal bool TyrantActive => Effect<SkyTyrantEffect>()?.Active==true;
+    internal bool TyrantActive => Effect<SkyTyrantEffect>()?.Enabled(Player)==true;
     internal T Effect<T>() where T:HexEffect {
         foreach (var e in effects) if (e is T t) return t;
         return null;

@@ -65,7 +65,7 @@ public sealed class CurseUISystem : ModSystem
         int bottom=top+h+32;
         var rect=new Rectangle(sw-86,top,80,h+50);
         var tyrant=p.GetModPlayer<Engine>().Effect<SkyTyrantEffect>();
-        bool showTyrant=tyrant!=null && tyrant.Active;
+        bool showTyrant=tyrant!=null && tyrant.Enabled(p);
         int max=Math.Max(1,p.statManaMax2), cur=Math.Clamp(p.statMana,0,max);
         float target=showTyrant ? tyrant.State.Fill : cur/(float)max;
         uint now=Main.GameUpdateCount, dt=now-lastTick;
