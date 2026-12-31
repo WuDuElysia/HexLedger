@@ -34,7 +34,7 @@ public sealed class CurseUISystem : ModSystem
     private bool fallback;
     private int owner=-1;
     private uint lastTick;
-    private float level, previous, kick;
+    private float level, previous, kick, theme, awaken;
     private int oldMana=-1, oldMax;
     private string amount="";
 
@@ -69,13 +69,19 @@ public sealed class CurseUISystem : ModSystem
         int max=Math.Max(1,p.statManaMax2), cur=Math.Clamp(p.statMana,0,max);
         float target=showTyrant ? tyrant.State.Fill : cur/(float)max;
         uint now=Main.GameUpdateCount, dt=now-lastTick;
+        float themeTarget=showTyrant ? 1f : 0f;
+        float awakenTarget=showTyrant && tyrant.State.Awakened ? 1f : 0f;
         if (owner!=p.whoAmI || dt>30 || p.dead) {
-            owner=p.whoAmI; previous=level=target; kick=0;
+            owner=p.whoAmI; previous=level=target; kick=0; theme=themeTarget; awaken=awakenTarget;
         } else if (dt!=0) {
             // Frame-rate independent response. Leave the surface moving when full.
             kick=Math.Min(1f,kick*MathF.Exp(-.054f*dt)+MathF.Abs(target-previous)*2.8f);
             level=target+(level-target)*MathF.Exp(-.29f*dt);
             if (MathF.Abs(target-level)<.0005f) level=target;
+            theme=themeTarget+(theme-themeTarget)*MathF.Exp(-.16f*dt);
+            if (MathF.Abs(themeTarget-theme)<.0005f) theme=themeTarget;
+            awaken=awakenTarget+(awaken-awakenTarget)*MathF.Exp(-.16f*dt);
+            if (MathF.Abs(awakenTarget-awaken)<.0005f) awaken=awakenTarget;
             previous=target;
         }
         lastTick=now;
@@ -85,6 +91,8 @@ public sealed class CurseUISystem : ModSystem
             try {
                 var effect=tide.Value;
                 effect.Parameters["Tide"].SetValue(new Vector4(time,level,h,kick));
+                effect.Parameters["Theme"].SetValue(theme);
+                effect.Parameters["Awaken"].SetValue(awaken);
                 sb.Begin(SpriteSortMode.Deferred,BlendState.AlphaBlend,SamplerState.LinearClamp,
                     DepthStencilState.None,RasterizerState.CullNone,effect,Main.UIScaleMatrix);
                 try { sb.Draw(TextureAssets.MagicPixel.Value,rect,Color.White); }
@@ -98,22 +106,28 @@ public sealed class CurseUISystem : ModSystem
             }
         }
         if(level>0f && (fallback || tide==null || !tide.IsLoaded)) {
+            Color low=Color.Lerp(new Color(94,78,220),new Color(150,18,22),theme);
+            Color high=Color.Lerp(new Color(57,193,255),new Color(255,92,40),theme);
+            Color tip=Color.Lerp(Color.LightCyan,new Color(255,224,150),theme);
+            low=Color.Lerp(low,new Color(92,4,6),awaken);
+            high=Color.Lerp(high,new Color(200,24,20),awaken);
+            tip=Color.Lerp(tip,new Color(255,120,90),awaken);
             for(int i=-17;i<=17;i++) {
                 int rise=Math.Max(1,(int)(level*h+Math.Min(1,level*20)*3*MathF.Sin(i*.2f-3*time)));
                 int x=rect.Center.X+i;
                 sb.Draw(TextureAssets.MagicPixel.Value,new Rectangle(x,bottom-rise,1,rise),
-                    Color.Lerp(new Color(94,78,220),new Color(57,193,255),.5f+.46f*MathF.Sin(i*.22f+time))*.9f);
-                sb.Draw(TextureAssets.MagicPixel.Value,new Rectangle(x,bottom-rise,1,2),Color.LightCyan);
+                    Color.Lerp(low,high,.5f+.46f*MathF.Sin(i*.22f+time))*.9f);
+                sb.Draw(TextureAssets.MagicPixel.Value,new Rectangle(x,bottom-rise,1,2),tip);
             }
         }
-        // 天宇暴君激活时，咒力条改为天宇暴君觉醒条。
+        // 天宇暴君激活时，咒力条改为天宇暴君觉醒条（红色主题，按时间百分比填充）。
         string label=showTyrant
-            ? (tyrant.State.Awakened ? "已觉醒" : $"{tyrant.State.Bars}/{SkyTyrant.BarsMax}")
+            ? (tyrant.State.Awakened ? "已觉醒" : $"{tyrant.State.Percent}%")
             : $"{cur}/{max}";
         if (label!=amount) amount=label;
         float scale=Math.Min(.8f,81f/MathF.Max(1,FontAssets.MouseText.Value.MeasureString(amount).X));
-        Utils.DrawBorderString(sb,amount,new Vector2(rect.Center.X,bottom+18),
-            new Color(213,239,255),scale,.5f,.5f);
+        Color text=Color.Lerp(new Color(213,239,255),new Color(255,226,206),theme);
+        Utils.DrawBorderString(sb,amount,new Vector2(rect.Center.X,bottom+18),text,scale,.5f,.5f);
         if (rect.Contains(Main.MouseScreen.ToPoint()))
             Main.hoverItemName=(showTyrant ? "天宇暴君 · 觉醒  " : "咒力  ")+amount;
     }

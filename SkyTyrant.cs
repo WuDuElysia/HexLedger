@@ -27,7 +27,9 @@ internal sealed class SkyTyrant
     internal int HitTicks {get; private set;}
     internal bool Awakened {get; private set;}
     internal int Bars => Math.Min(BarsMax,CombatTicks/TicksPerBar);
-    internal float Fill => Awakened ? 1f : Bars/(float)BarsMax;
+    // 觉醒条按时间百分比连续填充：30 秒 = 100%。
+    internal float Fill => Awakened ? 1f : Math.Clamp(CombatTicks/(float)AwakenTicks,0f,1f);
+    internal int Percent => Awakened ? 100 : (int)MathF.Round(Fill*100f);
     internal bool InCombat => HitTicks>0;
 
     // 4 点咒力转化 1% 暴击伤害，向下取整。
@@ -100,10 +102,10 @@ internal sealed class SkyTyrantEffect : HexEffect
     internal bool Converted => converted;
     internal bool Enabled(Player p) => Active && CurseSystem.Unlocked(p) && MeleeSet.Active(p);
 
-    internal override string Summary => converted ? $"暴击伤害 +{critBonus}%    ·    觉醒 {state.Bars}/{SkyTyrant.BarsMax}" : "未激活（需要近战头盔）";
+    internal override string Summary => converted ? $"暴击伤害 +{critBonus}%    ·    觉醒 {state.Percent}%" : "未激活（需要近战头盔）";
     internal override string Detail(Player p) {
         if (!converted) return "未激活：需要佩戴近战头盔（套装效果为近战）才转化咒力。";
-        string buff=state.Awakened ? $"已觉醒（剩余 {state.Linger/60f:0.0} 秒）" : $"未觉醒（{state.Bars}/{SkyTyrant.BarsMax}）";
+        string buff=state.Awakened ? $"已觉醒（剩余 {state.Linger/60f:0.0} 秒）" : $"未觉醒（{state.Percent}%）";
         return $"已转化咒力 {critBonus}% 暴击伤害    {buff}";
     }
     internal override string Rule(PlayerTags tags) => "需要咒术体系与近战套装效果。激活期间最大咒力转为暴击伤害、咒力清零且无法触发黑闪；未激活时咒力照常使用。脱离战斗 5 秒后觉醒增益消失。";
@@ -114,7 +116,7 @@ internal sealed class SkyTyrantEffect : HexEffect
             new Entry("咒力", converted ? "已清零" : "正常", "激活期间不保留咒力")
         }, "尚未转化咒力。"),
         new Section("觉醒", new[] {
-            new Entry("觉醒条", $"{state.Bars} / {SkyTyrant.BarsMax}", "战斗中每 1 秒 +1"),
+            new Entry("觉醒条", $"{state.Percent}%", "按战斗时间计算，每 1 秒约 +3.33%，30 秒满"),
             new Entry("状态", state.Awakened ? "已觉醒" : "未觉醒", state.Awakened ? $"脱离战斗 5 秒后结束（剩余 {state.Linger/60f:0.0} 秒）" : "30 秒后觉醒"),
             new Entry("觉醒增益", "全属性 +30%", "移速、防御、生命、暴击率、近战伤害、生命回复、攻速")
         }, "尚未开始积累觉醒条。")
