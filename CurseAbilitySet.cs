@@ -125,6 +125,7 @@ public sealed class CursePlayer : ModPlayer
     // 供 Engine 在暴击命中后调用；未解锁或死亡时不响应。
     internal void NotifyCritHit(NPC target, in NPC.HitInfo hit, int damageDone) {
         if (!Unlocked || Player.dead) return;
+        if (Player.GetModPlayer<Engine>().TyrantActive) return; // 天宇暴君激活时没有黑闪
         for (int i=0;i<abilities.Count;i++) abilities[i].OnCritHit(this,Player,target,in hit,damageDone);
     }
     internal float LifeRegenMultiplier {

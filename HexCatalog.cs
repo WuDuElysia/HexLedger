@@ -24,7 +24,8 @@ internal static class HexCatalog
         WarSymphonyEffect.Definition,
         SteelHeartEffect.Definition,
         DiceManiacEffect.Definition,
-        CurseCollegeEffect.Definition
+        CurseCollegeEffect.Definition,
+        SkyTyrantEffect.Definition
     };
     internal static Progression<Context> NewProgress() => new(Stages, All.Select(x=>x.Offer));
 }

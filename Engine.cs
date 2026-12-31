@@ -146,6 +146,7 @@ public sealed class Engine : ModPlayer
         lifetime.Own(()=>{ abilities.Remove(ability); ability.Stop(Player); });
         ability.Start(Player);
     }
+    internal bool TyrantActive => Effect<SkyTyrantEffect>()?.Active==true;
     internal T Effect<T>() where T:HexEffect {
         foreach (var e in effects) if (e is T t) return t;
         return null;
@@ -327,6 +328,7 @@ public sealed class Engine : ModPlayer
     // UpdateEquips here, before Terraria turns it into actual healing.
     public override void PostUpdateEquips() {
         if (HeartsteelEquipped && Player.lifeRegen>0) Player.lifeRegen+=Player.lifeRegen/2;
+        foreach (var a in abilities) a.PostUpdateEquips(Player);
         float speed=1f;
         foreach (var a in abilities) speed*=a.AttackSpeedMultiplier(Player);
         float regen=1f;
@@ -373,13 +375,13 @@ public sealed class Engine : ModPlayer
         if (!Fighting) return;
         bool melee=item.DamageType.CountsAsClass(DamageClass.Melee);
         foreach (var a in abilities) a.OnHitNPC(Player, target, melee);
-        if (hit.Crit) Player.GetModPlayer<CursePlayer>().NotifyCritHit(target, in hit, damageDone);
+        if (hit.Crit) { foreach (var a in abilities) a.OnCritHit(Player, target, in hit, damageDone); Player.GetModPlayer<CursePlayer>().NotifyCritHit(target, in hit, damageDone); }
     }
     public override void OnHitNPCWithProj(Projectile proj, NPC target, NPC.HitInfo hit, int damageDone) {
         if (!Fighting) return;
         bool melee=proj.DamageType.CountsAsClass(DamageClass.Melee);
         foreach (var a in abilities) a.OnHitNPC(Player, target, melee);
-        if (hit.Crit) Player.GetModPlayer<CursePlayer>().NotifyCritHit(target, in hit, damageDone);
+        if (hit.Crit) { foreach (var a in abilities) a.OnCritHit(Player, target, in hit, damageDone); Player.GetModPlayer<CursePlayer>().NotifyCritHit(target, in hit, damageDone); }
     }
     public override void Kill(double damage,int hitDirection,bool pvp,PlayerDeathReason source) {
         if (Main.netMode!=NetmodeID.MultiplayerClient) Encounters.MarkDeath(Player.whoAmI);

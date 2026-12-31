@@ -64,8 +64,10 @@ public sealed class CurseUISystem : ModSystem
         int top=44;
         int bottom=top+h+32;
         var rect=new Rectangle(sw-86,top,80,h+50);
+        var tyrant=p.GetModPlayer<Engine>().Effect<SkyTyrantEffect>();
+        bool showTyrant=tyrant!=null && tyrant.Active;
         int max=Math.Max(1,p.statManaMax2), cur=Math.Clamp(p.statMana,0,max);
-        float target=cur/(float)max;
+        float target=showTyrant ? tyrant.State.Fill : cur/(float)max;
         uint now=Main.GameUpdateCount, dt=now-lastTick;
         if (owner!=p.whoAmI || dt>30 || p.dead) {
             owner=p.whoAmI; previous=level=target; kick=0;
@@ -104,10 +106,15 @@ public sealed class CurseUISystem : ModSystem
                 sb.Draw(TextureAssets.MagicPixel.Value,new Rectangle(x,bottom-rise,1,2),Color.LightCyan);
             }
         }
-        if (cur!=oldMana || max!=oldMax) { oldMana=cur;oldMax=max;amount=$"{cur}/{max}"; }
+        // 天宇暴君激活时，咒力条改为天宇暴君觉醒条。
+        string label=showTyrant
+            ? (tyrant.State.Awakened ? "已觉醒" : $"{tyrant.State.Bars}/{SkyTyrant.BarsMax}")
+            : $"{cur}/{max}";
+        if (label!=amount) amount=label;
         float scale=Math.Min(.8f,81f/MathF.Max(1,FontAssets.MouseText.Value.MeasureString(amount).X));
         Utils.DrawBorderString(sb,amount,new Vector2(rect.Center.X,bottom+18),
             new Color(213,239,255),scale,.5f,.5f);
-        if (rect.Contains(Main.MouseScreen.ToPoint())) Main.hoverItemName="咒力  "+amount;
+        if (rect.Contains(Main.MouseScreen.ToPoint()))
+            Main.hoverItemName=(showTyrant ? "天宇暴君 · 觉醒  " : "咒力  ")+amount;
     }
 }

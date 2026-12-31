@@ -40,6 +40,8 @@ internal abstract class GameplayAbility
     internal virtual void Revive(Player p) {}
     internal virtual void ModifyHit(Player p, ref NPC.HitModifiers modifiers) {}
     internal virtual void OnHitNPC(Player p, NPC target, bool melee) {}
+    internal virtual void OnCritHit(Player p, NPC target, in NPC.HitInfo hit, int damageDone) {}
+    internal virtual void PostUpdateEquips(Player p) {}
     internal virtual float LifeRegenMultiplier(Player p) => 1f;
     internal virtual float AttackSpeedMultiplier(Player p) => 1f;
 }
